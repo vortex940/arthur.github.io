@@ -19,13 +19,17 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   min-height: 100vh;
   background: radial-gradient(1200px 800px at 80% -10%, #1a1f35 0%, transparent 60%),
     radial-gradient(1000px 700px at 0% 100%, #16202e 0%, transparent 55%),
     var(--bg);
   color: var(--text);
-  font-family: "Space Grotesk", "Noto Serif TC", -apple-system, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
 }
@@ -152,6 +156,61 @@ main {
   padding: 24px 24px 64px;
 }
 
+.tab-bar {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  margin-bottom: 28px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.tab-btn:hover {
+  color: var(--text);
+}
+
+.tab-btn.active {
+  color: #fff;
+  background: linear-gradient(120deg, var(--accent-1), var(--accent-2));
+  box-shadow: 0 6px 20px rgba(124, 92, 255, 0.35);
+}
+
+.tab-btn:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--card-border);
@@ -175,6 +234,20 @@ main {
   height: 22px;
   border-radius: 4px;
   background: linear-gradient(180deg, var(--accent-1), var(--accent-3));
+}
+
+.composer h2 {
+  margin-bottom: 6px;
+}
+
+.panel-hint {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+}
+
+.entries-head .panel-hint {
+  margin: 4px 0 0;
 }
 
 .grid {
@@ -460,6 +533,24 @@ textarea {
   display: none;
 }
 
+.empty-write-btn {
+  display: block;
+  margin: 12px auto 0;
+  background: none;
+  border: none;
+  color: var(--accent-2);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.empty-write-btn:hover {
+  color: var(--text);
+}
+
 footer {
   text-align: center;
   padding: 32px 24px 56px;
@@ -471,6 +562,15 @@ footer {
   .grid,
   .entry-body {
     grid-template-columns: 1fr;
+  }
+  .tab-bar {
+    display: flex;
+    width: 100%;
+  }
+  .tab-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 12px;
   }
   .toolbar {
     width: 100%;

@@ -44,7 +44,7 @@ function formatDate(dateStr) {
   const weekday = DAY_NAMES[d.getDay()];
   const isTuesday = d.getDay() === 2;
   return isTuesday
-    ? `${ymd} · ${weekday} 🌙 Reflection Day`
+    ? `${ymd} · ${weekday} · Reflection day`
     : `${ymd} · ${weekday}`;
 }
 
@@ -60,8 +60,29 @@ function filteredEntries() {
     .sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 
-function renderStats(list) {
+const tabs = Array.from(document.querySelectorAll(".tab-btn"));
+
+function setTab(tab) {
+  tabs.forEach((btn) => {
+    const selected = btn.dataset.tab === tab;
+    btn.classList.toggle("active", selected);
+    btn.setAttribute("aria-selected", String(selected));
+    btn.tabIndex = selected ? 0 : -1;
+  });
+  document.getElementById("panel-today").hidden = tab !== "today";
+  document.getElementById("panel-journal").hidden = tab !== "journal";
+}
+
+function focusComposer() {
+  document.querySelector(".composer").scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  });
+}
+
+function renderStats() {
   document.getElementById("stat-count").textContent = entries.length;
+  document.getElementById("tab-journal-count").textContent = entries.length;
   const latest =
     entries.length > 0
       ? formatDate(
@@ -71,16 +92,18 @@ function renderStats(list) {
         ).split(" · ")[0]
       : "—";
   document.getElementById("stat-latest").textContent = latest;
-  void list;
 }
 
 function renderEntry(list) {
   const emptyEl = document.getElementById("empty-state");
+  const emptyMsg = document.getElementById("empty-message");
+  const emptyBtn = emptyEl.querySelector(".empty-write-btn");
   if (list.length === 0) {
-    emptyEl.textContent =
-      state.query || state.tag !== "all"
-        ? "No entries match your filters 🔍"
-        : "No reflections yet. Write your first one ✏️";
+    const filtered = Boolean(state.query || state.tag !== "all");
+    emptyMsg.textContent = filtered
+      ? "No entries match that search or tag."
+      : "Nothing here yet. Your first reflection is one click away.";
+    emptyBtn.hidden = filtered;
     emptyEl.classList.remove("hidden");
     return;
   }
@@ -102,15 +125,15 @@ function renderEntry(list) {
         </div>
         <div class="entry-body">
           <div class="entry-block">
-            <h4>Progress</h4>
+            <h4>Progress this week</h4>
             <p class="${e.progress ? "" : "entry-empty"}">${
-        e.progress ? escapeHtml(e.progress) : "(Not filled in)"
+        e.progress ? escapeHtml(e.progress) : "Nothing written here yet."
       }</p>
           </div>
           <div class="entry-block">
-            <h4>Reflection</h4>
+            <h4>Reflection &amp; next steps</h4>
             <p class="${e.reflect ? "" : "entry-empty"}">${
-        e.reflect ? escapeHtml(e.reflect) : "(Not filled in)"
+        e.reflect ? escapeHtml(e.reflect) : "Nothing written here yet."
       }</p>
           </div>
         </div>
@@ -126,7 +149,7 @@ function renderEntry(list) {
 
 function render() {
   const list = filteredEntries();
-  renderStats(list);
+  renderStats();
   renderEntry(list);
 }
 
@@ -137,7 +160,7 @@ function setDefaultDate() {
 
 function resetForm() {
   document.getElementById("reflection-form").reset();
-  document.querySelector("#reflection-form .btn-primary").textContent = "Save Entry ✦";
+  document.querySelector("#reflection-form .btn-primary").textContent = "Save reflection";
   document.getElementById("title").dataset.editingId = "";
   setDefaultDate();
 }
@@ -171,6 +194,11 @@ document.getElementById("reflection-form").addEventListener("submit", (e) => {
   saveEntries();
   resetForm();
   render();
+  setTab("journal");
+  document.querySelector(".tab-bar").scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  });
 });
 
 document.getElementById("entry-list").addEventListener("click", (e) => {
@@ -181,7 +209,7 @@ document.getElementById("entry-list").addEventListener("click", (e) => {
   if (!entry) return;
 
   if (e.target.closest(".delete-btn")) {
-    if (confirm("Delete this reflection?")) {
+    if (confirm("Delete this entry? This can't be undone.")) {
       entries = entries.filter((ent) => ent.id !== id);
       saveEntries();
       render();
@@ -195,8 +223,9 @@ document.getElementById("entry-list").addEventListener("click", (e) => {
     document.getElementById("reflect").value = entry.reflect;
     document.getElementById("tag").value = entry.tag;
     document.getElementById("title").dataset.editingId = entry.id;
-    document.querySelector("#reflection-form .btn-primary").textContent = "Save Changes ✓";
-    document.querySelector(".composer").scrollIntoView({ behavior: "smooth" });
+    document.querySelector("#reflection-form .btn-primary").textContent = "Save changes";
+    setTab("today");
+    focusComposer();
   }
 });
 
@@ -210,5 +239,35 @@ document.getElementById("filter").addEventListener("change", (e) => {
   render();
 });
 
+document.querySelector(".tab-bar").addEventListener("click", (e) => {
+  const btn = e.target.closest(".tab-btn");
+  if (btn) setTab(btn.dataset.tab);
+});
+
+document.querySelector(".tab-bar").addEventListener("keydown", (e) => {
+  const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+  if (!keys.includes(e.key)) return;
+  e.preventDefault();
+
+  const current = tabs.findIndex(
+    (btn) => btn.getAttribute("aria-selected") === "true"
+  );
+  let next = current;
+  if (e.key === "ArrowLeft") next = (current - 1 + tabs.length) % tabs.length;
+  if (e.key === "ArrowRight") next = (current + 1) % tabs.length;
+  if (e.key === "Home") next = 0;
+  if (e.key === "End") next = tabs.length - 1;
+
+  tabs[next].focus();
+  setTab(tabs[next].dataset.tab);
+});
+
+document.querySelector(".empty-write-btn").addEventListener("click", () => {
+  resetForm();
+  setTab("today");
+  focusComposer();
+});
+
+setTab("today");
 setDefaultDate();
 render();

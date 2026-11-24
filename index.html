@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
@@ -21,8 +21,8 @@
       <p class="eyebrow">Weekly Reflection</p>
       <h1>Progress &amp; Reflection Log</h1>
       <p class="subtitle">
-        Track your weekly progress and capture your thoughts.<br />
-        <span class="highlight">Take a moment to pause and reflect — especially on Tuesdays.</span>
+        Write down what went well, what felt hard, and what you'll do next.<br />
+        <span class="highlight">A short pause each Tuesday keeps the week from blurring together.</span>
       </p>
       <div class="stats">
         <div class="stat">
@@ -31,90 +31,138 @@
         </div>
         <div class="stat">
           <span id="stat-latest" class="stat-num">—</span>
-          <span class="stat-label">Latest</span>
+          <span class="stat-label">Last entry</span>
         </div>
       </div>
     </header>
 
     <main>
-      <section class="composer card">
-        <h2>New Reflection</h2>
-        <form id="reflection-form">
-          <div class="grid">
-            <div class="field">
-              <label for="title">Title</label>
+      <nav class="tab-bar" role="tablist" aria-label="Reflection views">
+        <button
+          id="tab-today"
+          class="tab-btn active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-today"
+          data-tab="today"
+        >
+          Today
+        </button>
+        <button
+          id="tab-journal"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-journal"
+          data-tab="journal"
+          tabindex="-1"
+        >
+          Journal <span id="tab-journal-count" class="tab-count">0</span>
+        </button>
+      </nav>
+
+      <div
+        id="panel-today"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-today"
+      >
+        <section class="composer card">
+          <h2>Today's Reflection</h2>
+          <p class="panel-hint">
+            Add a short note about this week. Fill in as much or as little as you like.
+          </p>
+          <form id="reflection-form">
+            <div class="grid">
+              <div class="field">
+                <label for="title">Title</label>
+                <input
+                  id="title"
+                  type="text"
+                  placeholder="e.g. Week 7 · Midterm prep"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="date">Date</label>
+                <input id="date" type="date" required />
+              </div>
+            </div>
+
+            <div class="grid">
+              <div class="field">
+                <label for="progress">Progress this week</label>
+                <textarea
+                  id="progress"
+                  rows="3"
+                  placeholder="What did you finish or move forward on?"
+                ></textarea>
+              </div>
+              <div class="field">
+                <label for="reflect">Reflection</label>
+                <textarea
+                  id="reflect"
+                  rows="3"
+                  placeholder="What felt hard? What would you change next week?"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <div class="tag-box">
+                <label class="tag-label">Tag this entry</label>
+                <select id="tag">
+                  <option value="progress">Progress</option>
+                  <option value="reflection" selected>Reflection</option>
+                  <option value="milestone">Milestone</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-primary">Save reflection</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <div
+        id="panel-journal"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-journal"
+        hidden
+      >
+        <section class="entries">
+          <div class="entries-head">
+            <div>
+              <h2>Journal</h2>
+              <p class="panel-hint">Everything you've written, newest first.</p>
+            </div>
+            <div class="toolbar">
               <input
-                id="title"
-                type="text"
-                placeholder="e.g. Week 7 · Pre-midterm review"
-                required
+                id="search"
+                type="search"
+                placeholder="Search entries…"
               />
-            </div>
-            <div class="field">
-              <label for="date">Date</label>
-              <input id="date" type="date" required />
-            </div>
-          </div>
-
-          <div class="grid">
-            <div class="field">
-              <label for="progress">This Week's Progress 💪</label>
-              <textarea
-                id="progress"
-                rows="3"
-                placeholder="What did you accomplish this week? What did you learn?"
-              ></textarea>
-            </div>
-            <div class="field">
-              <label for="reflect">Reflection 🧠</label>
-              <textarea
-                id="reflect"
-                rows="3"
-                placeholder="Any challenges? How do you want to adjust next week?"
-              ></textarea>
-            </div>
-          </div>
-
-          <div class="form-footer">
-            <div class="tag-box">
-              <label class="tag-label">Tag</label>
-              <select id="tag">
+              <select id="filter">
+                <option value="all">All tags</option>
                 <option value="progress">Progress</option>
-                <option value="reflection" selected>Reflection</option>
+                <option value="reflection">Reflection</option>
                 <option value="milestone">Milestone</option>
               </select>
             </div>
-            <button type="submit" class="btn-primary">Save Entry ✦</button>
           </div>
-        </form>
-      </section>
-
-      <section class="entries">
-        <div class="entries-head">
-          <h2>Reflection Wall</h2>
-          <div class="toolbar">
-            <input
-              id="search"
-              type="search"
-              placeholder="Search title or content…"
-            />
-            <select id="filter">
-              <option value="all">All tags</option>
-              <option value="progress">Progress</option>
-              <option value="reflection">Reflection</option>
-              <option value="milestone">Milestone</option>
-            </select>
-          </div>
-        </div>
-        <div id="entry-list" class="entry-list"></div>
-        <p id="empty-state" class="empty-state">
-          No reflections yet. Write your first one ✏️
-        </p>
-      </section>
+          <div id="entry-list" class="entry-list"></div>
+          <p id="empty-state" class="empty-state">
+            <span id="empty-message">Nothing here yet. Your first reflection is one click away.</span>
+            <button type="button" class="empty-write-btn">Write a reflection →</button>
+          </p>
+        </section>
+      </div>
     </main>
 
     <footer>
-      <p>Made for me · Reflected every Tuesday 🌱</p>
+      <p>A weekly check-in, every Tuesday 🌱</p>
     </footer>
 
     <script src="script.js"></script>
